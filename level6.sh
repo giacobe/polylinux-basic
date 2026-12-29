@@ -1,9 +1,7 @@
 #!/bin/sh
 #set and confirm inputs
-#levelPassword="level6password"
 #levelToBuild="level6"
 #readMeLocation=$levelToBuild"/README.txt"
-#level_HASH=$(echo -n "$USER_ID$currentDate$newPass$levelPassword" | sha256sum | grep -o '^\S\+')
 ## create static directories
 cd /home
 #mkdir $levelToBuild

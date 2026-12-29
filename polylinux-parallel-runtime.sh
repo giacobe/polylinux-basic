@@ -50,9 +50,8 @@ build_standard_level() (
     else
         LEVEL_HOME="$HOME_ROOT/.polylinux-build-$LAB_ID-$levelToBuild"
     fi
-    levelPassword="${LEVEL_PASSWORD_ROOT}${levelnumber}"
-    level_HASH=$(level_seed_v1)
-    export levelnumber levelToBuild LEVEL_HOME levelPassword level_HASH
+    level_HASH=$(sed -n "$((levelnumber + 5))p" "$INSTANCE_MANIFEST")
+    export levelnumber levelToBuild LEVEL_HOME level_HASH
     if [ "${LEGACY_DIRECT:-0}" -ne 1 ]; then
         rm -rf "$LEVEL_HOME"
         mkdir -p "$LEVEL_HOME"

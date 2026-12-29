@@ -5,12 +5,11 @@ INSTALL_ROOT=$(pwd)
 origInstallDir=$INSTALL_ROOT
 LAB_ID='polylinux-basic'
 LAB_TITLE='Basic Linux Commands'
-SYSTEM_PASSWORD=${SYSTEM_PASSWORD:-systemPassword}
-LEVEL_PASSWORD_ROOT=${LEVEL_PASSWORD_ROOT:-levelPassword}
-currentDate=${CURRENT_DATE:-$(date +%Y-%m-%d)}
-export INSTALL_ROOT origInstallDir LAB_ID LAB_TITLE SYSTEM_PASSWORD LEVEL_PASSWORD_ROOT currentDate
+export INSTALL_ROOT origInstallDir LAB_ID LAB_TITLE
 . "$INSTALL_ROOT/resources.sh"
 . "$INSTALL_ROOT/polylinux-common.sh"
+. "$INSTALL_ROOT/instance-v1.2.sh"
+load_instance_v12
 NON_INTERACTIVE=0
 NO_LOGIN=0
 for arg in "$@"; do
@@ -20,25 +19,9 @@ for arg in "$@"; do
         *) die "unknown option: $arg" ;;
     esac
 done
-if [ "$NON_INTERACTIVE" -eq 1 ]; then
-    raw_user=${USER_ID:-student@example.edu}
-else
-    confirmation=n
-    while [ "$confirmation" != y ]; do
-        printf 'Enter your email address: '
-        IFS= read -r raw_user
-        normalized=$(normalize_email "$raw_user")
-        validate_email "$normalized" || { echo 'That address is not valid.' >&2; continue; }
-        printf 'The exercise will use %s. Is that correct? (y/n) ' "$normalized"
-        IFS= read -r confirmation
-    done
-fi
-USER_ID=$(normalize_email "$raw_user")
 validate_email "$USER_ID" || die 'invalid email address after normalization'
 validate_iso_date "$currentDate" || die 'CURRENT_DATE must be YYYY-MM-DD'
-EXERCISE_CODE=$(exercise_code_from_date "$currentDate")
 export USER_ID EXERCISE_CODE
-select_theme
 THEME_HEX=$(printf '%x' "$THEME_INDEX")
 export THEME_HEX
 THEME_OFFSET=$THEME_INDEX

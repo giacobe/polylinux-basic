@@ -4,20 +4,27 @@ cd "$(dirname "$0")"
 INSTALL_ROOT=$(pwd)
 export INSTALL_ROOT
 . ./polylinux-common.sh
+. ./instance-v1.2.sh
 
 LAB_ID=${LAB_ID:-polylinux-basic}
 USER_ID=$(normalize_email '  Student@Example.EDU  ')
 currentDate=2026-08-30
-SYSTEM_PASSWORD='systemPassword'
-levelPassword='levelPassword1'
-levelnumber=1
-export LAB_ID USER_ID currentDate SYSTEM_PASSWORD levelPassword levelnumber
+export LAB_ID USER_ID currentDate
 
 [ "$USER_ID" = 'student@example.edu' ]
 [ "$(exercise_code_from_date "$currentDate")" = '13527DE' ]
-seed_a=$(level_seed_v1)
-seed_b=$(level_seed_v1)
-[ "$seed_a" = "$seed_b" ]
+INSTANCE_MANIFEST="${TMPDIR:-/tmp}/polylinux-basic-instance-test-$$"
+{
+    printf 'lab1-instance-v1.2\n%s\n%s\n%s\n0\n' "$USER_ID" "$currentDate" "$(exercise_code_from_date "$currentDate")"
+    for level in 1 2 3 4 5 6 7 8 9 10; do
+        printf '%064d\n' "$level"
+    done
+} > "$INSTANCE_MANIFEST"
+export INSTANCE_MANIFEST
+load_instance_v12
+[ "$THEME_INDEX" = 0 ]
+[ "$(sed -n '6p' "$INSTANCE_MANIFEST")" = "$(printf '%064d' 1)" ]
+rm -f "$INSTANCE_MANIFEST"
 
 seen='|'
 index=0
@@ -45,7 +52,15 @@ rm -rf "${dictionary_root%/theme-dictionaries}"
 for level in 1 2 3 4 5 6 7 8 9 10; do
     sh -n "./level$level.sh"
 done
-sh -n ./install.sh ./resources.sh ./polylinux-common.sh ./polylinux-parallel-runtime.sh
+sh -n ./install.sh ./instance-v1.2.sh ./resources.sh ./polylinux-common.sh ./polylinux-parallel-runtime.sh
+
+while IFS= read -r payload_file; do
+    [ -f "$payload_file" ] || { echo "missing payload file: $payload_file" >&2; exit 1; }
+    if grep -q -E 'systemPassword|levelPassword' "$payload_file"; then
+        echo "shared password reference in payload: $payload_file" >&2
+        exit 1
+    fi
+done < ./client-payload-files.txt
 
 [ ! -e ./checklevel ] || { echo 'local checklevel helper must not ship' >&2; exit 1; }
 if grep -R -n -E 'record_answer|ANSWER_DIR|/answers|checklevel' . \

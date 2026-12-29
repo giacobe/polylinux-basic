@@ -35,25 +35,6 @@ exercise_code_from_date() {
     decimal=$(printf '%s' "$1" | tr -d '-')
     printf '%X\n' "$decimal"
 }
-# Hash exact UTF-8 bytes separated and terminated by NUL bytes. Never place this
-# stream in a shell variable: POSIX shell variables cannot preserve NUL bytes.
-level_seed_v1() {
-    printf '%s\0%s\0%s\0%s\0%s\0%s\0%s\0' \
-        'polylinux-seed-v1' "$LAB_ID" "$USER_ID" "$currentDate" \
-        "$SYSTEM_PASSWORD" "$levelPassword" "$levelnumber" |
-        sha256sum | awk '{print $1}'
-}
-theme_seed_v1() {
-    printf '%s\0%s\0%s\0%s\0' \
-        'polylinux-theme-v1' "$LAB_ID" "$USER_ID" "$currentDate" |
-        sha256sum | awk '{print $1}'
-}
-select_theme() {
-    theme_hash=$(theme_seed_v1)
-    theme_byte=$(printf '%s' "$theme_hash" | cut -c 1-2)
-    THEME_INDEX=$((0x$theme_byte % 16))
-    export THEME_INDEX
-}
 # Stable catalog order for themes-v1. Do not reorder entries within this version.
 # Fields are deliberately shell-safe single tokens where they may become answers.
 theme_field() {
